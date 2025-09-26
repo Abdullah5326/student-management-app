@@ -46,20 +46,24 @@ void showOptions() {
     cout << "3: Delete a student \n";
     cout << "4: Show the number of the students \n";
     cout << "5: Update a student \n";
+    cout << "6: Search student \n";
+    cout << "7: Topper Student \n";
     cout << "Select your option: ";
 }
 
-
+void printStudent(Students student) {
+    cout << "****************** \n";
+    cout << "Name: " << student.name << "\n";
+    cout << "Roll No: " << student.rollNo << "\n";
+    cout << "Age: " << student.age << "\n";
+    cout << "Marks: " << student.marks << "\n";
+    cout << "Blood Group: " << student.bloodGroup << "\n";
+    cout << "****************** \n";
+}
 
 void showStudents(const vector<Students>& students) {
     for (const Students& student: students) {
-        cout << "****************** \n";
-        cout << "Name: " << student.name << "\n";
-        cout << "Roll No: " << student.rollNo << "\n";
-        cout << "Age: " << student.age << "\n";
-        cout << "Marks: " << student.marks << "\n";
-        cout << "Blood Group: " << student.bloodGroup << "\n";
-        cout << "****************** \n";
+        printStudent(student);
     }
 }
 
@@ -71,18 +75,15 @@ Students askCredentialsOfStudents() {
     int rollNo;
         
     cout << "Enter the name of the students: ";
-    clearInputBuffer();
     getline(cin, fullName);
-    rollNo = askRollNoForOperations();
+    cout << "Enter the roll no of the student: ";
+    cin >> rollNo;
     cout  << "Enter the age of the students: ";
     cin >> age;
-    clearInputBuffer(); 
     cout << "Enter the marks of the students: ";
     cin >> marks;
-    clearInputBuffer();
     cout << "Enter the blood group of the students: ";
     cin >> bloodGroup;
-    clearInputBuffer();
 
     Students newStudent = {fullName, rollNo, age, marks, bloodGroup};
     return newStudent; 
@@ -154,11 +155,47 @@ void updateStudent(vector<Students>& students) {
 
 }
 
+void searchStudentByName(const vector<Students>& students) {
+    bool found = false;
+    string name;
+    cout << "Enter the name of the student that you want to search: ";
+    cin >>  name;
+    for (int i = 0; i < students.size(); i++) {
+        bool includes =  students[i].name.find(name) != string::npos;
+        if (includes) {
+         printStudent(students[i]);
+         found = true;
+        }
+    }
+
+    if (found) return;
+
+    if (!found) {
+        styledMsg("The specific student is not find.");
+    }
+}
+
+void printTopperStudent(const vector<Students>& students) {
+    int topperStudentIndex = 0;
+    for (int i = 0; i < students.size(); i++) {
+        if (students[i].marks > students[topperStudentIndex].marks) topperStudentIndex = i;
+    }
+    printStudent(students[topperStudentIndex]);
+}
+
 void appFeaturesSwitch(vector<Students> &students) {
     while(true) {
         showOptions();
         int option;
-        cin >> option;
+
+
+        if (!(cin >> option)) {
+            cin.clear();
+            clearInputBuffer();
+            cout << "Invalid input! Please enter a number. \n";
+            continue;
+        }
+        clearInputBuffer();
 
             switch(option) {
                 case 1:
@@ -185,6 +222,13 @@ void appFeaturesSwitch(vector<Students> &students) {
                 break;
                 case 5:
                     updateStudent(students);
+                    break;
+                case 6:
+                    searchStudentByName(students);
+                    break;
+                case 7:
+                    printTopperStudent(students);
+                    break;
                 default:
                 cout << "Please enter a valid option!";
                 break;
